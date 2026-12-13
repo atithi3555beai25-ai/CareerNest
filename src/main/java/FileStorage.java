@@ -5,7 +5,6 @@ import java.util.ArrayList;
 
 public class FileStorage {
 
-    // Get file path
     private static Path getFilePath(String name)
             throws Exception {
 
@@ -17,14 +16,12 @@ public class FileStorage {
 
         Path folder = Paths.get(StorageConfig.folder());
 
-        // Create folder if it does not exist
         Files.createDirectories(folder);
 
         return folder.resolve(name + ".txt");
     }
 
-    // Read data from file
-    public static ArrayList<String> read(String name)
+    public static synchronized ArrayList<String> read(String name)
             throws Exception {
 
         ArrayList<String> list = new ArrayList<>();
@@ -54,8 +51,7 @@ public class FileStorage {
         return list;
     }
 
-    // Write data into file
-    public static void write(
+    public static synchronized void write(
             String name,
             ArrayList<String> data)
             throws Exception {

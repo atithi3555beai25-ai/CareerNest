@@ -1,6 +1,8 @@
 
 public class Main {
 
+    private static BackupWorker backupWorker;
+
     public static void main(String[] args) {
 
         StorageInitializer db = new StorageInitializer();
@@ -8,6 +10,10 @@ public class Main {
         if (!db.ready()) {
             return;
         }
+
+        backupWorker = new BackupWorker(15000);
+        backupWorker.start();
+        System.out.println("Auto-backup thread started in background (every 15 seconds).");
 
         MainMenu menu = new MainMenu();
         ErrorHandler errors = new ErrorHandler();
@@ -19,6 +25,7 @@ public class Main {
             int choice = InputHandler.number("Choice: ");
 
             if (choice == 0) {
+                stopBackupWorker();
                 System.out.println("Goodbye!");
                 break;
             }
@@ -29,7 +36,6 @@ public class Main {
                 errors.show(e);
             }
 
-            // Wait before displaying menu again
             System.out.println();
             InputHandler.line("Press Enter to return to Main Menu...");
         }
@@ -189,9 +195,55 @@ public class Main {
             new JobSearchService().search(title);
         }
 
+        else if (choice == 15) {
+
+            new ConcurrencyReportService().compareSequentialAndConcurrent();
+        }
+
+        else if (choice == 16) {
+
+            manageBackupThread();
+        }
+
         else {
 
             System.out.println("Invalid choice!");
+        }
+    }
+
+    private static void manageBackupThread() {
+        System.out.println("\n===== Auto-Backup Thread Status =====");
+        System.out.println(backupWorker.getStatusSummary());
+        System.out.println("\n1. Stop background thread using interrupt()");
+        System.out.println("2. Start a new background thread");
+        System.out.println("0. Back");
+
+        int action = InputHandler.number("Action: ");
+
+        if (action == 1) {
+            stopBackupWorker();
+        } else if (action == 2) {
+            if (backupWorker.isAlive()) {
+                System.out.println("Auto-backup thread is already running.");
+            } else {
+                backupWorker = new BackupWorker(15000);
+                backupWorker.start();
+                System.out.println("New auto-backup thread started.");
+            }
+        }
+    }
+
+    private static void stopBackupWorker() {
+        if (backupWorker != null && backupWorker.isAlive()) {
+            backupWorker.interrupt();
+            try {
+                backupWorker.join(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            System.out.println("Auto-backup thread stopped cleanly.");
+        } else {
+            System.out.println("Auto-backup thread is not running.");
         }
     }
 }
