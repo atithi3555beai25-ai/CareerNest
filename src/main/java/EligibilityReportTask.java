@@ -3,16 +3,11 @@ import java.util.ArrayList;
 public class EligibilityReportTask implements Runnable {
 
     private String report = "";
-    private String executedByThread = "";
     private String errorMessage = null;
 
     @Override
     public void run() {
-        executedByThread = Thread.currentThread().getName();
-
         try {
-            Thread.sleep(300);
-
             ArrayList<Student> students = new StudentRepository().all();
             ArrayList<Job> jobs = new JobRepository().all();
             EligibilityService eligibilityService = new EligibilityService();
@@ -20,7 +15,7 @@ public class EligibilityReportTask implements Runnable {
             int totalChecks = 0;
             int eligibleMatches = 0;
             ArrayList<String> fileLines = new ArrayList<>();
-            fileLines.add("CareerNest Eligibility Report (Thread: " + executedByThread + ")");
+            fileLines.add("CareerNest Eligibility Report");
 
             for (Student student : students) {
                 int studentMatches = 0;
@@ -42,7 +37,7 @@ public class EligibilityReportTask implements Runnable {
             FileStorage.write("eligibility_report", fileLines);
 
             StringBuilder sb = new StringBuilder();
-            sb.append("--- Eligibility Match Report (Thread: ").append(executedByThread).append(") ---\n");
+            sb.append("--- Eligibility Match Summary ---\n");
             sb.append("Students Checked : ").append(students.size()).append("\n");
             sb.append("Jobs Checked     : ").append(jobs.size()).append("\n");
             sb.append("Total Checks Run : ").append(totalChecks).append("\n");
@@ -50,9 +45,6 @@ public class EligibilityReportTask implements Runnable {
             sb.append("Saved Details To : data/eligibility_report.txt");
 
             report = sb.toString();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            errorMessage = "EligibilityReportTask was interrupted.";
         } catch (Exception e) {
             errorMessage = "Error generating eligibility report: " + e.getMessage();
         }
@@ -60,9 +52,5 @@ public class EligibilityReportTask implements Runnable {
 
     public String getReport() {
         return errorMessage != null ? errorMessage : report;
-    }
-
-    public String getExecutedByThread() {
-        return executedByThread;
     }
 }

@@ -20,10 +20,9 @@ This guide explains every concurrency topic from the syllabus in simple language
 ---
 
 ## 3. Sequential vs Concurrent Execution
-- **Sequential execution:** Tasks run one after another in a single line. Task B starts only after Task A finishes.
-  - *In CareerNest:* Choice **15** first calls `seqStats.run()` and then `seqEligibility.run()` directly. Both run on the `main` thread, so total time = Task 1 time + Task 2 time.
+- **Sequential execution:** Tasks run one after another in a single line. Task B starts only after Task A finishes (like menu options 1–14 running one at a time on `main`).
 - **Concurrent execution:** Multiple tasks are started together and overlap in time.
-  - *In CareerNest:* Choice **15** next calls `conStats.start()` and `conEligibilityThread.start()`. Both run at the same time on separate worker threads, reducing total wait time.
+  - *In CareerNest:* Choice **15** in [ConcurrencyReportService.java](src/main/java/ConcurrencyReportService.java) starts `PlacementStatsTask` and `EligibilityReportTask` together (`start()`) so both reports are prepared concurrently.
 
 ---
 
@@ -49,7 +48,7 @@ Java gives two ways to define a thread's work:
 ## 6. `start()` vs `run()`
 - **`start()`:** Tells the JVM to create a **new thread** and automatically invoke `run()` inside that new thread.
 - **`run()`:** Just a normal method call! Calling `task.run()` directly runs the code on the **current (`main`) thread** sequentially—no new thread is created.
-- *Where to see it:* Look at Choice **15** in [ConcurrencyReportService.java](src/main/java/ConcurrencyReportService.java), which prints `Thread.currentThread().getName()` for both `run()` (shows `main`) and `start()` (shows `PlacementStats-Worker` and `Eligibility-Worker`).
+- *Where used:* [Main.java](src/main/java/Main.java) calls `backupWorker.start()`, and [ConcurrencyReportService.java](src/main/java/ConcurrencyReportService.java) calls `statsTask.start()` and `eligibilityThread.start()` so the JVM runs each task's `run()` method on its own thread.
 
 ---
 
@@ -57,7 +56,7 @@ Java gives two ways to define a thread's work:
 - **`Thread.sleep(ms)`:** Pauses the *current* thread for a given time without wasting CPU.
   - *In CareerNest:* [BackupWorker.java](src/main/java/BackupWorker.java) sleeps 15 seconds between snapshots so the main menu stays responsive.
 - **`thread.join()`:** Makes the calling thread (`main`) **wait** until the worker thread finishes before moving on.
-  - *In CareerNest:* [ConcurrencyReportService.java](src/main/java/ConcurrencyReportService.java) calls `conStats.join()` and `conEligibilityThread.join()` so the combined report prints only after both workers complete.
+  - *In CareerNest:* [ConcurrencyReportService.java](src/main/java/ConcurrencyReportService.java) calls `statsTask.join()` and `eligibilityThread.join()` so the combined report prints only after both workers complete.
 - **`thread.interrupt()`:** Politely asks a thread to stop. If the thread is inside `sleep()`, Java throws `InterruptedException` so the thread can wake up and exit its loop safely.
   - *In CareerNest:* Choosing **0 (Exit)** or **16 -> 1 (Stop)** in [Main.java](src/main/java/Main.java) calls `backupWorker.interrupt()` and `backupWorker.join(2000)` to shut down the background thread cleanly.
 

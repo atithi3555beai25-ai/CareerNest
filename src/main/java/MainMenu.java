@@ -15,8 +15,8 @@ public class MainMenu {
         System.out.println("12. Schedule interview");
         System.out.println("13. View interviews");
         System.out.println("14. Search jobs");
-        System.out.println("15. Placement report (Sequential vs Concurrent)");
-        System.out.println("16. Auto-backup thread (Status / Stop / Restart)");
+        System.out.println("15. Generate placement report");
+        System.out.println("16. Manage auto-backup");
         System.out.println("0. Exit");
     }
 }

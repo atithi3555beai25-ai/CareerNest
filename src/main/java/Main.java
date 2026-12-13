@@ -13,7 +13,7 @@ public class Main {
 
         backupWorker = new BackupWorker(15000);
         backupWorker.start();
-        System.out.println("Auto-backup thread started in background (every 15 seconds).");
+        System.out.println("Auto-backup started in background.");
 
         MainMenu menu = new MainMenu();
         ErrorHandler errors = new ErrorHandler();
@@ -197,7 +197,7 @@ public class Main {
 
         else if (choice == 15) {
 
-            new ConcurrencyReportService().compareSequentialAndConcurrent();
+            new ConcurrencyReportService().generateReport();
         }
 
         else if (choice == 16) {
@@ -212,10 +212,10 @@ public class Main {
     }
 
     private static void manageBackupThread() {
-        System.out.println("\n===== Auto-Backup Thread Status =====");
+        System.out.println("\n===== Auto-Backup Status =====");
         System.out.println(backupWorker.getStatusSummary());
-        System.out.println("\n1. Stop background thread using interrupt()");
-        System.out.println("2. Start a new background thread");
+        System.out.println("\n1. Stop auto-backup");
+        System.out.println("2. Start auto-backup");
         System.out.println("0. Back");
 
         int action = InputHandler.number("Action: ");
@@ -224,11 +224,11 @@ public class Main {
             stopBackupWorker();
         } else if (action == 2) {
             if (backupWorker.isAlive()) {
-                System.out.println("Auto-backup thread is already running.");
+                System.out.println("Auto-backup is already running.");
             } else {
                 backupWorker = new BackupWorker(15000);
                 backupWorker.start();
-                System.out.println("New auto-backup thread started.");
+                System.out.println("Auto-backup started.");
             }
         }
     }
@@ -241,9 +241,9 @@ public class Main {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            System.out.println("Auto-backup thread stopped cleanly.");
+            System.out.println("Auto-backup stopped.");
         } else {
-            System.out.println("Auto-backup thread is not running.");
+            System.out.println("Auto-backup is not running.");
         }
     }
 }

@@ -19,7 +19,7 @@ public class BackupWorker extends Thread {
 
     @Override
     public void run() {
-        status = "Running in background";
+        status = "Running";
 
         while (!Thread.currentThread().isInterrupted()) {
             try {
@@ -27,7 +27,7 @@ public class BackupWorker extends Thread {
                 Thread.sleep(intervalMillis);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                status = "Stopped (interrupted cleanly)";
+                status = "Stopped";
                 break;
             } catch (Exception e) {
                 status = "Error during backup: " + e.getMessage();
@@ -36,7 +36,7 @@ public class BackupWorker extends Thread {
         }
 
         if (!status.startsWith("Error")) {
-            status = "Stopped (interrupted cleanly)";
+            status = "Stopped";
         }
     }
 
@@ -66,11 +66,8 @@ public class BackupWorker extends Thread {
     }
 
     public String getStatusSummary() {
-        return "Thread Name   : " + getName() + "\n"
-                + "Thread State  : " + getState() + "\n"
-                + "Is Alive      : " + isAlive() + "\n"
-                + "Worker Status : " + status + "\n"
+        return "Status        : " + status + " (" + getName() + ", " + getState() + ")\n"
                 + "Backups Saved : " + backupCount + "\n"
-                + "Last Backup   : " + lastBackupTime + " (saved to data/backup_summary.txt)";
+                + "Last Backup   : " + lastBackupTime + " (data/backup_summary.txt)";
     }
 }
