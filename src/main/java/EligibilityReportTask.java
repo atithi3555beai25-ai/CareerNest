@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.List;
 
 public class EligibilityReportTask implements Runnable {
 
@@ -18,19 +19,18 @@ public class EligibilityReportTask implements Runnable {
             fileLines.add("CareerNest Eligibility Report");
 
             for (Student student : students) {
-                int studentMatches = 0;
-                for (Job job : jobs) {
-                    totalChecks++;
-                    EligibilityResult result = eligibilityService.check(student, job);
-                    if (result.isEligible()) {
-                        eligibleMatches++;
-                        studentMatches++;
-                        fileLines.add(student.getName() + " (ID " + student.getId()
-                                + ") -> Eligible for " + job.getTitle() + " (Job ID " + job.getId() + ")");
-                    }
-                }
-                if (studentMatches == 0 && !jobs.isEmpty()) {
+                totalChecks += jobs.size();
+                List<Job> matchedJobs = jobs.stream()
+                        .filter(job -> eligibilityService.check(student, job).isEligible())
+                        .toList();
+                eligibleMatches += matchedJobs.size();
+
+                if (matchedJobs.isEmpty() && !jobs.isEmpty()) {
                     fileLines.add(student.getName() + " (ID " + student.getId() + ") -> No eligible jobs currently");
+                } else {
+                    matchedJobs.forEach(job -> fileLines.add(
+                            student.getName() + " (ID " + student.getId()
+                                    + ") -> Eligible for " + job.getTitle() + " (Job ID " + job.getId() + ")"));
                 }
             }
 

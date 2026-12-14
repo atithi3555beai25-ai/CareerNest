@@ -20,10 +20,7 @@ public class PlacementStatsTask extends Thread {
             int interviewCount = new InterviewRepository().all().size();
 
             HashMap<String, Integer> statusCounts = new HashMap<>();
-            for (Application app : applications) {
-                String status = app.getStatus();
-                statusCounts.put(status, statusCounts.getOrDefault(status, 0) + 1);
-            }
+            applications.forEach(app -> statusCounts.merge(app.getStatus(), 1, (count, one) -> count + one));
 
             StringBuilder sb = new StringBuilder();
             sb.append("--- Placement Statistics ---\n");

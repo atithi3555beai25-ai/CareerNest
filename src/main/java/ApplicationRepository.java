@@ -143,11 +143,10 @@ public class ApplicationRepository {
 
         if (list.isEmpty()) {
             System.out.println("No applications found");
+            return;
         }
 
-        for (Application a : list) {
-            System.out.println(a);
-        }
+        list.forEach(a -> System.out.println(a));
     }
 
     // Update application status

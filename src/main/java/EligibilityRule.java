@@ -1,4 +1,8 @@
+@FunctionalInterface
 public interface EligibilityRule {
     boolean check(Student student, Job job);
-    String failureMessage();
+
+    default String failureMessage() {
+        return "Eligibility requirement not met";
+    }
 }

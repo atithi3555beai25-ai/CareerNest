@@ -1,36 +1,26 @@
-import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class EligibilityRuleEngine {
 
-    public EligibilityResult check(Student student, Job job) {
+    private final List<EligibilityRule> rules = List.of(
+            new CgpaEligibilityRule(),
+            new BranchEligibilityRule(),
+            new BacklogEligibilityRule()
+    );
 
+    public EligibilityResult check(Student student, Job job) {
         if (student == null || job == null) {
             return new EligibilityResult(false, "Student or job not found");
         }
 
-        ArrayList<EligibilityRule> rules = new ArrayList<>();
+        String reasons = rules.stream()
+                .filter(rule -> !rule.check(student, job))
+                .map(EligibilityRule::failureMessage)
+                .collect(Collectors.joining(", "));
 
-        rules.add(new CgpaEligibilityRule());
-        rules.add(new BranchEligibilityRule());
-        rules.add(new BacklogEligibilityRule());
-
-        StringBuilder reasons = new StringBuilder();
-
-        for (EligibilityRule rule : rules) {
-
-            if (!rule.check(student, job)) {
-
-                if (reasons.length() > 0) {
-                    reasons.append(", ");
-                }
-
-                reasons.append(rule.failureMessage());
-            }
-        }
-
-        if (reasons.length() > 0) {
-            return new EligibilityResult(false,
-                    "Not eligible: " + reasons.toString());
+        if (!reasons.isEmpty()) {
+            return new EligibilityResult(false, "Not eligible: " + reasons);
         }
 
         return new EligibilityResult(true, "Eligible for this job");
