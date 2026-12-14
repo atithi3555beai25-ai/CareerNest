@@ -1,28 +1,72 @@
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.ArrayList;
+
 public class InterviewRepository {
+
+    // Fetch all interviews
     public ArrayList<Interview> all() throws Exception {
+
         ArrayList<Interview> list = new ArrayList<>();
-        for (String row : FileStorage.read("interviews")) {
-            String[] a = row.split("\\|", -1);
-            list.add(new Interview(Integer.parseInt(a[0]), a[1], a[2]));
+
+        String sql = "SELECT application_id, interview_date, result FROM interviews";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                Interview interview = new Interview(
+                    rs.getInt("application_id"),
+                    rs.getString("interview_date"),
+                    rs.getString("result")
+                );
+
+                list.add(interview);
+            }
         }
+
         return list;
     }
-    private void store(ArrayList<Interview> list) throws Exception {
-        ArrayList<String> rows = new ArrayList<>();
-        for (Interview item : list) rows.add("" + item.getApplicationId() + "|" + item.getDate() + "|" + item.getResult());
-        FileStorage.write("interviews", rows);
-    }
+
+    // Save interview
     public void save(Interview item) throws Exception {
-        if (new ApplicationRepository().find(item.getApplicationId()) == null) throw new IllegalArgumentException("Application not found");
+
+        if (new ApplicationRepository().find(item.getApplicationId()) == null) {
+            throw new IllegalArgumentException("Application not found");
+        }
+
         RecordValidator.text(item.getDate());
         RecordValidator.text(item.getResult());
-        ArrayList<Interview> list = all();
-        list.add(item);
-        store(list);
+
+        String sql = "INSERT INTO interviews (application_id, interview_date, result) VALUES (?, ?, ?)";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, item.getApplicationId());
+            ps.setString(2, item.getDate());
+            ps.setString(3, item.getResult());
+
+            ps.executeUpdate();
+        }
     }
+
+    // Print all interviews
     public void printAll() throws Exception {
+
         int id = 1;
-        for (Interview item : all()) System.out.println(id++ + " | Application: " + item.getApplicationId() + " | " + item.getDate() + " | " + item.getResult());
+
+        for (Interview item : all()) {
+
+            System.out.println(
+                id++ + " | Application: "
+                + item.getApplicationId()
+                + " | " + item.getDate()
+                + " | " + item.getResult()
+            );
+        }
     }
 }

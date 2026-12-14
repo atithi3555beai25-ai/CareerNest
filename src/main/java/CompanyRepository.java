@@ -1,63 +1,58 @@
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Comparator;
 
 public class CompanyRepository {
 
-    // HashMap stores Company ID and Company object
-    private HashMap<Integer, Company> companyMap = new HashMap<>();
-
-    // HashSet stores unique Company IDs
-    private HashSet<Integer> companyIds = new HashSet<>();
-
-
-    // Read all companies
+    // Fetch all companies from database
     public ArrayList<Company> all() throws Exception {
-
         ArrayList<Company> list = new ArrayList<>();
 
-        companyMap.clear();
-        companyIds.clear();
+        String sql = "SELECT id, name FROM companies";
 
-        for (String row : FileStorage.read("companys")) {
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-            String[] data = row.split("\\|", -1);
+            while (rs.next()) {
+                Company company = new Company(
+                    rs.getInt("id"),
+                    rs.getString("name")
+                );
 
-            if (data.length != 2) {
-                continue;
+                list.add(company);
             }
-
-            // Convert String ID into Integer
-            int id = Integer.parseInt(data[0]);
-
-            String name = data[1];
-
-            if (!companyIds.add(id)) {
-                continue;
-            }
-
-            Company company = new Company(id, name);
-
-            companyMap.put(id, company);
-
-            list.add(company);
         }
 
         return list;
     }
 
-
-    // Find company using HashMap
+    // Find company using ID
     public Company find(int id) throws Exception {
 
-        all();
+        String sql = "SELECT id, name FROM companies WHERE id = ?";
 
-        return companyMap.get(id);
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return new Company(
+                        rs.getInt("id"),
+                        rs.getString("name")
+                    );
+                }
+            }
+        }
+
+        return null;
     }
 
-
-    // Save company
+    // Save company in database
     public void save(Company company) throws Exception {
 
         if (company == null) {
@@ -65,7 +60,6 @@ public class CompanyRepository {
         }
 
         int id = company.getId();
-
         String name = company.getName();
 
         if (id <= 0) {
@@ -76,48 +70,40 @@ public class CompanyRepository {
             throw new Exception("Company name is required");
         }
 
-        all();
-
-        // Check duplicate using HashSet
-        if (companyIds.contains(id)) {
+        if (find(id) != null) {
             throw new Exception("Company ID already exists");
         }
 
-        companyMap.put(id, company);
+        String sql = "INSERT INTO companies (id, name) VALUES (?, ?)";
 
-        companyIds.add(id);
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-        store(new ArrayList<>(companyMap.values()));
-    }
+            ps.setInt(1, id);
+            ps.setString(2, name.trim());
 
-
-    // Store companies in file
-    private void store(ArrayList<Company> list) throws Exception {
-
-        ArrayList<String> rows = new ArrayList<>();
-
-        for (Company company : list) {
-
-            rows.add(
-                company.getId() + "|" + company.getName()
-            );
+            ps.executeUpdate();
         }
-
-        FileStorage.write("companys", rows);
     }
 
-
-    // Sort companies alphabetically using Comparator
+    // Sort companies alphabetically
     public ArrayList<Company> sortedCompanies() throws Exception {
 
-        ArrayList<Company> list = all();
+        ArrayList<Company> list = new ArrayList<>();
 
-        list.sort(
-            Comparator.comparing(
-                Company::getName,
-                String.CASE_INSENSITIVE_ORDER
-            )
-        );
+        String sql = "SELECT id, name FROM companies ORDER BY LOWER(name)";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(new Company(
+                    rs.getInt("id"),
+                    rs.getString("name")
+                ));
+            }
+        }
 
         return list;
     }
